@@ -6,12 +6,17 @@ import type { CreateExpenseRequest, Expense } from "./types";
 export const createExpense = api<CreateExpenseRequest, Expense>(
   { expose: true, method: "POST", path: "/expenses" },
   async (req) => {
-    const expense = await expenseDB.queryRow<Expense>`
+    const amountInCents = Math.round(req.amount * 100);
+    
+    const expense = await expenseDB.queryRow<Omit<Expense, 'amount'> & { amount: number }>`
       INSERT INTO expenses (title, amount, category_id, description, expense_date)
-      VALUES (${req.title}, ${req.amount}, ${req.category_id}, ${req.description}, ${req.expense_date})
+      VALUES (${req.title}, ${amountInCents}, ${req.category_id}, ${req.description}, ${req.expense_date})
       RETURNING *
     `;
     
-    return expense!;
+    return {
+      ...expense!,
+      amount: expense!.amount / 100
+    };
   }
 );

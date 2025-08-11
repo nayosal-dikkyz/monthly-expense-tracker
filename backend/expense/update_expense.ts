@@ -6,10 +6,12 @@ import type { UpdateExpenseRequest, Expense } from "./types";
 export const updateExpense = api<UpdateExpenseRequest, Expense>(
   { expose: true, method: "PUT", path: "/expenses/:id" },
   async (req) => {
-    const expense = await expenseDB.queryRow<Expense>`
+    const amountInCents = Math.round(req.amount * 100);
+    
+    const expense = await expenseDB.queryRow<Omit<Expense, 'amount'> & { amount: number }>`
       UPDATE expenses 
       SET title = ${req.title}, 
-          amount = ${req.amount}, 
+          amount = ${amountInCents}, 
           category_id = ${req.category_id}, 
           description = ${req.description}, 
           expense_date = ${req.expense_date}
@@ -21,6 +23,9 @@ export const updateExpense = api<UpdateExpenseRequest, Expense>(
       throw APIError.notFound("expense not found");
     }
     
-    return expense;
+    return {
+      ...expense,
+      amount: expense.amount / 100
+    };
   }
 );

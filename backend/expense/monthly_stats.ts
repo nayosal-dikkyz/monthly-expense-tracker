@@ -32,8 +32,11 @@ export const getMonthlyStats = api<MonthlyExpenseParams, MonthlyStatsResponse>(
     `;
 
     return {
-      total: totalResult?.total || 0,
-      by_category: categoryStats,
+      total: (totalResult?.total || 0) / 100,
+      by_category: categoryStats.map(stat => ({
+        ...stat,
+        total: stat.total / 100
+      })),
     };
   }
 );

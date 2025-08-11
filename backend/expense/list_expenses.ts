@@ -50,7 +50,12 @@ export const listExpenses = api<ListExpensesParams, ExpenseListResponse>(
 
     query += ` ORDER BY e.expense_date DESC, e.created_at DESC`;
 
-    const expenses = await expenseDB.rawQueryAll<ExpenseWithCategory>(query, ...params);
+    const rawExpenses = await expenseDB.rawQueryAll<Omit<ExpenseWithCategory, 'amount'> & { amount: number }>(query, ...params);
+    
+    const expenses = rawExpenses.map(expense => ({
+      ...expense,
+      amount: expense.amount / 100
+    }));
     
     return { expenses };
   }

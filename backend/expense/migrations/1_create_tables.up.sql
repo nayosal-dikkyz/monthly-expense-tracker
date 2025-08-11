@@ -8,7 +8,7 @@ CREATE TABLE categories (
 CREATE TABLE expenses (
   id BIGSERIAL PRIMARY KEY,
   title TEXT NOT NULL,
-  amount DOUBLE PRECISION NOT NULL,
+  amount BIGINT NOT NULL,
   category_id BIGINT NOT NULL REFERENCES categories(id),
   description TEXT,
   expense_date DATE NOT NULL,
