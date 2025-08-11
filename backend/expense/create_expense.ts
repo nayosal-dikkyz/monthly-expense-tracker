@@ -8,15 +8,15 @@ export const createExpense = api<CreateExpenseRequest, Expense>(
   async (req) => {
     const amountInCents = Math.round(req.amount * 100);
     
-    const expense = await expenseDB.queryRow<Omit<Expense, 'amount'> & { amount: number }>`
+    const expense = await expenseDB.queryRow<Omit<Expense, 'amount'> & { amount: string }>`
       INSERT INTO expenses (title, amount, category_id, description, expense_date)
       VALUES (${req.title}, ${amountInCents}, ${req.category_id}, ${req.description}, ${req.expense_date})
-      RETURNING *
+      RETURNING id, title, amount::text as amount, category_id, description, expense_date, created_at
     `;
     
     return {
       ...expense!,
-      amount: expense!.amount / 100
+      amount: parseInt(expense!.amount) / 100
     };
   }
 );

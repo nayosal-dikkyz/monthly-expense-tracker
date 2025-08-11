@@ -8,7 +8,7 @@ export const updateExpense = api<UpdateExpenseRequest, Expense>(
   async (req) => {
     const amountInCents = Math.round(req.amount * 100);
     
-    const expense = await expenseDB.queryRow<Omit<Expense, 'amount'> & { amount: number }>`
+    const expense = await expenseDB.queryRow<Omit<Expense, 'amount'> & { amount: string }>`
       UPDATE expenses 
       SET title = ${req.title}, 
           amount = ${amountInCents}, 
@@ -16,7 +16,7 @@ export const updateExpense = api<UpdateExpenseRequest, Expense>(
           description = ${req.description}, 
           expense_date = ${req.expense_date}
       WHERE id = ${req.id}
-      RETURNING *
+      RETURNING id, title, amount::text as amount, category_id, description, expense_date, created_at
     `;
     
     if (!expense) {
@@ -25,7 +25,7 @@ export const updateExpense = api<UpdateExpenseRequest, Expense>(
     
     return {
       ...expense,
-      amount: expense.amount / 100
+      amount: parseInt(expense.amount) / 100
     };
   }
 );

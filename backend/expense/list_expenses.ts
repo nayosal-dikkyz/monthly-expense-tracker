@@ -15,7 +15,13 @@ export const listExpenses = api<ListExpensesParams, ExpenseListResponse>(
   async (req) => {
     let query = `
       SELECT 
-        e.*,
+        e.id,
+        e.title,
+        e.amount::text as amount,
+        e.category_id,
+        e.description,
+        e.expense_date,
+        e.created_at,
         c.name as category_name,
         c.color as category_color
       FROM expenses e
@@ -50,11 +56,11 @@ export const listExpenses = api<ListExpensesParams, ExpenseListResponse>(
 
     query += ` ORDER BY e.expense_date DESC, e.created_at DESC`;
 
-    const rawExpenses = await expenseDB.rawQueryAll<Omit<ExpenseWithCategory, 'amount'> & { amount: number }>(query, ...params);
+    const rawExpenses = await expenseDB.rawQueryAll<Omit<ExpenseWithCategory, 'amount'> & { amount: string }>(query, ...params);
     
     const expenses = rawExpenses.map(expense => ({
       ...expense,
-      amount: expense.amount / 100
+      amount: parseInt(expense.amount) / 100
     }));
     
     return { expenses };
